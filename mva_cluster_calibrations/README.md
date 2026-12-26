@@ -101,7 +101,17 @@ The plot comparing the energy resolution for LAr+Pb and LKr+W barrel ECAL for th
 * simulate and reconstruct events for testing, using option `doClustersForMVAEvaluation` in file [run_all_chain.sh](https://github.com/HEP-FCC/ALLEGRO/blob/main/utils/run_all_chain.sh)
 * when running the simulation and reconstruction, make sure the proper detector models and sampling fractions are used in the official reconstruction ([run_digi_reco_common.py](https://github.com/HEP-FCC/FCC-config/blob/main/FCCee/FullSim/ALLEGRO/ALLEGRO_common/run_digi_reco_common.py) in FCC-config, which `runParallel.py` copies to the output folder of each production) and in the other scripts ([runParallel.py](https://github.com/HEP-FCC/ALLEGRO/blob/main/utils/runParallel.py), [run_all_chain.sh](https://github.com/HEP-FCC/ALLEGRO/blob/main/utils/run_all_chain.sh))
 * train and test the calibration with the scripts described above, adjusting the names and directories of the input files in the python script, as well as the suffix of the produced output files (models, json with results, plots)
-* overlay the two resolution curves in a single plot: `python plot_paper.py`
+* overlay the two resolution curves in a single plot: `python plot_paper.py`. With `--json <file> --label <label>`
+  (repeated) it overlays any number of `*_with_fitparams.json` files; `--style allegro` uses the ALLEGRO plot style
+  ([plot_style](../plot_style)); `--emin <GeV>` drops the points below that energy and fits again
+  a/sqrt(E) (+) c on the other points (the fits stored in the files use all the points). E.g., for 1-180 GeV, with
+  the results of the workflow (`<outdir>/mva/data/calibration_with_fitparams.json`, here for LAr/Pb):
+```
+python plot_paper.py --style allegro --emin 1 \
+    --json <outdir>/mva/data/calibration_with_fitparams.json --label "LAr/Pb" \
+    --json data/EMB_calo_topo_wo_noise_LKrW_with_fitparams.json --label "LKr/W" \
+    -o energy_resolution_caloclusters_barrel.pdf
+```
 
 ## Endcap
 
