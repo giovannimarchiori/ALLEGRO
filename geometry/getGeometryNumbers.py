@@ -200,9 +200,27 @@ def add_segmentation(prefix, parameters, keys):
         numbers[key] = value
 
 
-# magnetic field
-add_constants([("solenoid_field_T", "SolenoidField", "tesla", float),
-               ("solenoid_return_field_T", "SolenoidReturnField", "tesla", float)])
+# magnetic field: the field of type solenoid of the detector, as used by the simulation (field inside, up to the
+# radius solenoid_field_rmax_mm, and outside, up to solenoid_return_field_rmax_mm, both for |z| < solenoid_field_zmax_mm)
+solenoid_keys = ["solenoid_field_T", "solenoid_return_field_T", "solenoid_field_rmax_mm", "solenoid_return_field_rmax_mm",
+                 "solenoid_field_zmax_mm"]
+solenoids = [field for field in detector.field().data["dd4hep::OverlayedField::Object"]().magnetic_components
+             if field.type() == "solenoid"]
+if len(solenoids) == 1:
+    solenoid = solenoids[0].data["dd4hep::SolenoidField"]()
+    tesla = evaluate("tesla")
+    mm = evaluate("mm")
+    numbers["solenoid_field_T"] = solenoid.innerField / tesla
+    numbers["solenoid_return_field_T"] = solenoid.outerField / tesla
+    numbers["solenoid_field_rmax_mm"] = solenoid.innerRadius / mm
+    numbers["solenoid_return_field_rmax_mm"] = solenoid.outerRadius / mm
+    if solenoid.minZ != -solenoid.maxZ:
+        print(f"WARNING: the field {solenoids[0].name()} is not symmetric in z (z from {solenoid.minZ / mm} to "
+              f"{solenoid.maxZ / mm} mm), using its maximum z")
+    numbers["solenoid_field_zmax_mm"] = solenoid.maxZ / mm
+else:
+    print(f"WARNING: {len(solenoids)} magnetic fields of type solenoid in the detector, expected 1")
+    missing.extend(solenoid_keys)
 
 # ECAL barrel: segmentation and half length
 parameters = segmentation_parameters("ECalBarrel", "FCCSWGridModuleThetaMerged_k4geo")
